@@ -99,9 +99,9 @@ These figures were redrawn from the final code, using the course's task diagram 
 
 Each box is a task, and each arrow is one shared data item labeled with its name and type. The two motor tasks run the same code (one for each wheel), so they share one box.
 
-![Task diagram]({{ 'figures/task_diagram.png' | relative_url }})
+[![Task diagram]({{ 'figures/task_diagram.png' | relative_url }})]({{ 'figures/task_diagram.png' | relative_url }})
 
-*Figure 1 - Task diagram: the tasks and the shared data they exchange.*
+*Figure 1 - Task diagram: the tasks and the shared data they exchange. (Click any figure to open it full size.)*
 
 **Table 1. Task timing and priority.**
 
@@ -132,7 +132,7 @@ States are ellipses and transitions are labeled `[CONDITION / ACTION]`. Each dia
 
 **LINE task (`TaskLine`).** This is the mission task. In S3 RUN each pass does one tick of the current course step, so a step that lasts several seconds is many short passes and the task never blocks.
 
-![State diagram of the LINE task]({{ 'figures/fsm_line_task.png' | relative_url }})
+[![State diagram of the LINE task]({{ 'figures/fsm_line_task.png' | relative_url }})]({{ 'figures/fsm_line_task.png' | relative_url }})
 
 *Figure 2 - FSM (state transition diagram) of the LINE task.*
 
@@ -148,13 +148,13 @@ In the code, an abort (`go==0`) is checked before anything else, which is why it
 
 **MOTOR L and MOTOR R tasks (`TaskMotor`).** One diagram covers both since they run the same logic, each with its own motor, encoder and controller. In the final run only the line-following path is used (S1, S2, S3). S4 is for the step-test mode from the earlier labs.
 
-![State diagram of the motor tasks]({{ 'figures/fsm_motor_tasks.png' | relative_url }})
+[![State diagram of the motor tasks]({{ 'figures/fsm_motor_tasks.png' | relative_url }})]({{ 'figures/fsm_motor_tasks.png' | relative_url }})
 
 *Figure 3 - FSM (state transition diagram) of the MOTOR L and MOTOR R tasks.*
 
 **START task (`starter()` in `main.py`).** Waits for the blue button, then starts the mission.
 
-![State diagram of the START task]({{ 'figures/fsm_start_task.png' | relative_url }})
+[![State diagram of the START task]({{ 'figures/fsm_start_task.png' | relative_url }})]({{ 'figures/fsm_start_task.png' | relative_url }})
 
 *Figure 4 - FSM (state transition diagram) of the START task.*
 
@@ -162,7 +162,7 @@ In the code, an abort (`go==0`) is checked before anything else, which is why it
 
 This one is not a state diagram. It is the table that S3 RUN steps through, colored by the event that ends each step (see section 1).
 
-![The 27 course steps]({{ 'figures/course_steps_flowchart.png' | relative_url }})
+[![The 27 course steps]({{ 'figures/course_steps_flowchart.png' | relative_url }})]({{ 'figures/course_steps_flowchart.png' | relative_url }})
 
 *Figure 5 - Flow chart of the 27 course steps, colored by what ends each step.*
 
@@ -170,17 +170,29 @@ This one is not a state diagram. It is the table that S3 RUN steps through, colo
 
 This shows how the sensors feed the loops that command the motors. The blue box is the dead-reckoning distance that ends steps.
 
-![Control block diagram]({{ 'figures/control_block_diagram.png' | relative_url }})
+[![Control block diagram]({{ 'figures/control_block_diagram.png' | relative_url }})]({{ 'figures/control_block_diagram.png' | relative_url }})
 
 *Figure 6 - Control block diagram: how requests and measurements become motor commands.*
 
 **Evidence: three full-course trials.** Times come from the class spreadsheet (m:ss, with 0:00 at Romi's first noticeable motion). I read the 12 time columns as CP#0, 1, 2, 3, 4A, 4B, 4C, 4D, 5, 6, 7, 8.
 
-| Trial | CP#0 | CP#1 | CP#2 | CP#3 | 4A | 4B | 4C | 4D | CP#5 | CP#6 | CP#7 | CP#8 | Cup | Balls off | Final |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 (official) | 0:00 | 0:12 | 0:21 | 1:05 | 1:13 | 1:17 | 1:21 | 1:26 | 1:35 | 1:52 | 2:04 | 2:17 | In target | 0 | **2:17** |
-| 2 (additional) | 0:00 | 0:11 | 0:21 | 1:05 | 1:12 | 1:16 | 1:21 | 1:26 | 1:35 | 1:52 | 2:05 | 2:17 | In target | 0 | **2:17** |
-| 3 (additional) | 0:00 | 0:12 | 0:22 | 1:05 | 1:13 | 1:17 | 1:21 | 1:26 | 1:34 | 1:52 | 2:04 | 2:17 | In target | 0 | **2:17** |
+| Checkpoint | Trial 1 (official) | Trial 2 (additional) | Trial 3 (additional) |
+|---|---|---|---|
+| CP#0 | 0:00 | 0:00 | 0:00 |
+| CP#1 | 0:12 | 0:11 | 0:12 |
+| CP#2 | 0:21 | 0:21 | 0:22 |
+| CP#3 | 1:05 | 1:05 | 1:05 |
+| CP#4A | 1:13 | 1:12 | 1:13 |
+| CP#4B | 1:17 | 1:16 | 1:17 |
+| CP#4C | 1:21 | 1:21 | 1:21 |
+| CP#4D | 1:26 | 1:26 | 1:26 |
+| CP#5 | 1:35 | 1:35 | 1:34 |
+| CP#6 | 1:52 | 1:52 | 1:52 |
+| CP#7 | 2:04 | 2:05 | 2:04 |
+| CP#8 | 2:17 | 2:17 | 2:17 |
+| Cup result | In target | In target | In target |
+| Slalom balls off | 0 | 0 | 0 |
+| **Final time (with penalties)** | **2:17** | **2:17** | **2:17** |
 
 **What the table shows.** All three trials reached CP#8 and finished in 2:17 with no penalties. At every checkpoint the three trials are within 1 second of each other, so the sequence, which is driven mostly by dead-reckoned distances, repeated closely. This supports that the distance triggers were reliable at the speed and battery voltage they were tuned for. It does not show that they would hold at a different speed, and I did not test that.
 

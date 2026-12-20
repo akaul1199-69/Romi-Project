@@ -1,8 +1,8 @@
 // Task diagram, drawn in the ME 4305 task-diagram style: boxes = tasks, arrows = shared data (name and type).
-digraph T {rankdir=LR; splines=true; nodesep=0.6; ranksep=2.6;
+digraph T {rankdir=LR; splines=true; nodesep=0.5; ranksep=1.9;
  graph [fontname="Courier"];
- node [shape=record, fontname="Courier", fontsize=12, style=solid, color=black, fillcolor=white];
- edge [fontname="Courier", fontsize=10, color=black, arrowsize=0.8];
+ node [shape=record, fontname="Courier", fontsize=15, style=solid, color=black, fillcolor=white];
+ edge [fontname="Courier", fontsize=13, color=black, arrowsize=0.8];
  START [label="{START Task|Period: 10ms\lPriority: 0\l\l\l}"];
  LINE  [label="{LINE Task (TaskLine)|Period: 20ms\lPriority: 1\l\l\l}"];
  MOTOR [label="{MOTOR L and MOTOR R Tasks\l(two instances of TaskMotor)|Period: 10ms\lPriority: 2\l\l\l}"];
