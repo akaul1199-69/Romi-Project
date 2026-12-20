@@ -1,6 +1,6 @@
 # Romi-Project
 
-This is the firmware for my **Pololu Romi** line-following robot. It drives a full printed course with no cable: a lane change, the parking garage, a cup push, a loop, a gap, a slalom, and a reverse finish. It is my term project for ME 4305 Mechatronics II at Cal Poly SLO (Fall 2026). I worked alone, so the team is just me, Anisha Kaul.
+This is the firmware for my **Pololu Romi** robot. It drives a full printed course with no cable: a lane change, the parking garage, a cup push, a loop, a gap, a slalom, and a reverse finish. It is my term project for ME 4305 Mechatronics II at Cal Poly SLO (Fall 2026). I worked alone, so the team is just me, Anisha Kaul.
 
 > **Portfolio (ME 4305 project page):** <https://akaul1199-69.github.io/Romi-Project/>
 > The portfolio explains my design, shows the diagrams and videos, and links back to this repository.

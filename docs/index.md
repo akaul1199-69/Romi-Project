@@ -1,9 +1,9 @@
 ---
 layout: default
-title: "ME 4305 Term Project: Romi Line-Following Robot"
+title: "ME 4305 Term Project: Romi Robot"
 ---
 
-# ME 4305 Term Project: Romi Line-Following Robot
+# ME 4305 Term Project: Romi Robot
 
 **Anisha Kaul** · ME 4305 Mechatronics II · Cal Poly San Luis Obispo · Fall 2026 (solo team)
 
@@ -11,7 +11,12 @@ title: "ME 4305 Term Project: Romi Line-Following Robot"
 
 **Result:** Romi finished the whole course (CP#0 to CP#8) in all three recorded trials, each in 2:17. In every trial the cup ended up in the target circle and no slalom balls fell off. The official run was one of the three.
 
-Sections: [1. Project and strategy](#1-project-and-strategy) · [2. Theory and implementation](#2-theory-and-implementation) · [3. Diagrams and evidence](#3-diagrams-and-evidence) · [4. Demonstration videos](#4-demonstration-videos)
+**Sections:**
+
+- [1. Project and strategy](#1-project-and-strategy)
+- [2. Theory and implementation](#2-theory-and-implementation)
+- [3. Diagrams and evidence](#3-diagrams-and-evidence)
+- [4. Demonstration videos](#4-demonstration-videos)
 
 ---
 
