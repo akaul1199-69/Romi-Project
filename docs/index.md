@@ -31,6 +31,12 @@ title: "ME 4305 Term Project: Romi Robot"
 5. cross a **gap** with no line, then weave through the **slalom** without knocking off ping-pong balls,
 6. **reverse** from CP#7 to finish on CP#8.
 
+[![The game track with checkpoints CP#0 to CP#8]({{ 'figures/game_track.png' | relative_url }})]({{ 'figures/game_track.png' | relative_url }})
+
+*The game track, with the checkpoints (CP#) labeled. This drawing was provided with the course; click it to open it full size.*
+
+**How to read the track.** Romi starts on CP#0 at the top left and follows the top line, then changes lanes to the line below it. That line runs through CP#1 and CP#2 and curves down into the garage on the right. In the garage Romi drives into the wall, backs off, and then pushes the cup from the dashed circle into the dotted circle (the arrow). After that it follows the line down to CP#3, around the loop (CP#4A to CP#4D), and across the gap to CP#5. Then it weaves through the slalom past the three ping-pong balls (the small dotted circles), goes around to CP#6, and ends the line at CP#7. From there Romi reverses to finish on CP#8, which is the same spot as CP#0.
+
 **How the maneuvers are sequenced.** I wrote the whole course as one table of 27 steps (`STEPS` in `firmware/mission5.py`). Each row says what Romi should do (follow the line, drive straight, turn, and so on) and which event ends that step. When the event happens, the program moves on to the next row. The flow chart in section 3 shows all 27 steps, colored by what ends each one.
 
 
