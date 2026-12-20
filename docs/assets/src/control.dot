@@ -1,0 +1,26 @@
+digraph C { rankdir=LR; graph [fontname="Helvetica", pad=0.15, nodesep=0.35, ranksep=0.6];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#e8e8e8"];
+edge [fontname="Helvetica", fontsize=9];
+ subgraph cluster_out { label="LINE task, every 20 ms (outer loops)"; style=dashed; fontsize=12;
+  SUM1 [shape=circle, label="Sum\n0 - c", fillcolor="#ffffff"];
+  FOL [label="line follow\ncorr = Kp*c + Kd*dc/dt   (limit +-3 rad/s)\nbase slowed by up to 35 % when |c| is large", fillcolor="#fff2a8"];
+  SUM2 [shape=circle, label="Sum\nw* - rate", fillcolor="#ffffff"];
+  YAW [label="yaw hold / turn\nd = KP_W*(w* - rate)\nw* = -KH*(heading error)\nor turn request (limit 1.5 rad/s)", fillcolor="#fff2a8"];
+  MIX [label="mixer\nleft = base - d\nright = base + d", fillcolor="#fff2a8"];
+  ODO [label="odometry (dead reckoning)\ndist += r/2 (wL + wR) dt\nr = 0.035 m\nends a step when it reaches the step distance", fillcolor="#bcd6f5"];
+  STEP [label="STEPS table\nchooses line follow, yaw hold or turn,\nbase speed, and the end trigger", fillcolor="#f6c7b6"]; }
+ subgraph cluster_in { label="MOTOR L / R tasks, every 10 ms (inner loop, one per wheel)"; style=dashed; fontsize=12;
+  SUM3 [shape=circle, label="Sum\nw* - w", fillcolor="#ffffff"];
+  PI [label="PI controller\nV = Kp*e + Ki*integral(e)\nlimit +-V_SUPPLY (9.7 V)\nno integration while saturated", fillcolor="#c9ecc9"];
+  DUTY [label="duty = 100 * V / V_SUPPLY\nPWM 20 kHz + direction pin", fillcolor="#c9ecc9"]; }
+ PLANT [label="Motors, wheels\nand Romi body", fillcolor="#dddddd"];
+ LS [label="13-channel line sensor\ncentroid c [mm]", fillcolor="#c9ecc9"];
+ IMU [label="BNO055 IMU\nyaw rate, heading", fillcolor="#c9ecc9"];
+ ENC [label="Encoders\nw = counts * 2pi / (1440 * dt)", fillcolor="#c9ecc9"];
+ STEP -> FOL [style=dashed]; STEP -> YAW [style=dashed];
+ LS -> SUM1 [label="c"]; SUM1 -> FOL [label="error"]; FOL -> MIX [label="corr"];
+ IMU -> SUM2 [label="rate"]; SUM2 -> YAW; YAW -> MIX [label="d"];
+ MIX -> SUM3 [label="wL*, wR*  (shares)"]; SUM3 -> PI [label="e"]; PI -> DUTY [label="V"]; DUTY -> PLANT [label="PWM"];
+ PLANT -> ENC; ENC -> SUM3 [label="w (feedback)"]; ENC -> ODO [label="omegaL, omegaR (shares)"]; ODO -> STEP [label="distance", style=dashed];
+ PLANT -> IMU; PLANT -> LS;
+}

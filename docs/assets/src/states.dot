@@ -1,0 +1,18 @@
+digraph S { rankdir=TB; graph [fontname="Helvetica", pad=0.15, nodesep=0.6, ranksep=0.7];
+node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f6c7b6"];
+edge [fontname="Helvetica", fontsize=9];
+ I [shape=circle, label="", width=0.2, fillcolor="#e8e8e8"];
+ S1 [label="S_INIT\nclear go and done shares"];
+ S2 [label="S_IDLE\nwait for line_go = 1"];
+ S3 [label="S_RUN\nodometry update, then run ONE tick\nof the current step (STEPS[i])"];
+ S4 [label="S_PAUSE\nwheel setpoints 0 for PAUSE_MS = 250 ms"];
+ S5 [label="S_END\nmotors stopped, done = 1 (or 2)"];
+ I -> S1; S1 -> S2;
+ S2 -> S3 [label="line_go = 1\n[dist = 0, begin step start_step]"];
+ S3 -> S3 [label="end trigger not fired yet"];
+ S3 -> S4 [label="step finished\n(most steps)"];
+ S4 -> S3 [label="250 ms passed\n[begin step i+1]"];
+ S3 -> S5 [label="last step done, or end_step reached"];
+ S3 -> S4 [label="step failed and CARRY_ON = True\n(prints WARNING, goes to next step)", color="#c0392b", fontcolor="#c0392b"];
+ S5 -> S2 [label="line_go cleared"];
+}
