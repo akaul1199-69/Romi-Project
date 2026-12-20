@@ -1,11 +1,11 @@
 # Romi-Project
 
-Firmware for a **Pololu Romi** line-following robot that drives a full printed course (lane change, parking garage, cup push, loop, gap, slalom, reverse finish) with no cable. ME 4305 Mechatronics II term project, Cal Poly SLO, Fall 2026. Solo team: Anisha Kaul.
+This is the firmware for my **Pololu Romi** line-following robot. It drives a full printed course with no cable: a lane change, the parking garage, a cup push, a loop, a gap, a slalom, and a reverse finish. It is my term project for ME 4305 Mechatronics II at Cal Poly SLO (Fall 2026). I worked alone, so the team is just me, Anisha Kaul.
 
 > **Portfolio (ME 4305 project page):** <https://akaul1199-69.github.io/Romi-Project/>
-> The portfolio explains the design, shows the diagrams and videos, and links back to this repository.
+> The portfolio explains my design, shows the diagrams and videos, and links back to this repository.
 
-**Result:** all three recorded trials finished CP#0 to CP#8 in 2:17 with the cup in the target and 0 slalom balls knocked off (the official run was one of them).
+**Result:** all three recorded trials finished CP#0 to CP#8 in 2:17, with the cup in the target and no slalom balls knocked off. The official run was one of the three.
 
 ## Checkpoint
 
@@ -97,4 +97,4 @@ Supplied by the course firmware, not copied here: `cotask` (cooperative schedule
 
 ## Reproduce the check
 
-Copy `firmware/` and the two calibration files to the board, set `V_SUPPLY` to the measured pack voltage, put Romi on CP#0, power on, wait 10 s, press blue, and compare your checkpoint times with the table on the portfolio page.
+Copy `firmware/` and the two calibration files to the board, set `V_SUPPLY` to the measured pack voltage, put Romi on CP#0, power on, wait 10 s, and press blue. Then compare your checkpoint times with the table on the portfolio page.

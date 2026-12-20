@@ -9,7 +9,7 @@ title: "ME 4305 Term Project: Romi Line-Following Robot"
 
 **Project repository (code and setup instructions):** [github.com/akaul1199-69/Romi-Project](https://github.com/akaul1199-69/Romi-Project)
 
-**Result in one line:** Romi finished the whole course, CP#0 to CP#8, in **all three recorded trials, each in 2:17**, with the cup pushed into the target circle and no slalom balls knocked off. The official demonstration run was one of those three.
+**Result:** Romi finished the whole course (CP#0 to CP#8) in all three recorded trials, each in 2:17. In every trial the cup ended up in the target circle and no slalom balls fell off. The official run was one of the three.
 
 Sections: [1. Project and strategy](#1-project-and-strategy) · [2. Theory and implementation](#2-theory-and-implementation) · [3. Diagrams and evidence](#3-diagrams-and-evidence) · [4. Demonstration videos](#4-demonstration-videos)
 
@@ -17,7 +17,7 @@ Sections: [1. Project and strategy](#1-project-and-strategy) · [2. Theory and i
 
 ## 1. Project and strategy
 
-**The objective.** Romi is a small differential-drive robot (two driven wheels, one motor each) built on a Pololu Romi chassis with an STM32 Nucleo-L476RG board running MicroPython. It has to drive a printed track without a cable, starting from a blue-button press at checkpoint CP#0. The course, in order:
+**The objective.** Romi is a small robot with two driven wheels (one motor on each), built on a Pololu Romi chassis with an STM32 Nucleo-L476RG board running MicroPython. The goal is to drive a printed track with no cable, starting when I press the blue button at checkpoint CP#0. In order, the course is:
 
 1. follow the line and **change lanes** to a neighboring line,
 2. drive into the **parking garage** and touch the wall with the bump switches,
@@ -26,11 +26,11 @@ Sections: [1. Project and strategy](#1-project-and-strategy) · [2. Theory and i
 5. cross a **gap** with no line, then weave through the **slalom** without knocking off ping-pong balls,
 6. **reverse** from CP#7 to finish on CP#8.
 
-**How the maneuvers are sequenced.** The whole course is one table of 27 steps (`STEPS` in `firmware/mission5.py`). Each step says what Romi does (follow the line, drive straight, turn, ...) and what **event ends the step**. When the event fires, the program moves to the next row. 
+**How the maneuvers are sequenced.** I wrote the whole course as one table of 27 steps (`STEPS` in `firmware/mission5.py`). Each row says what Romi should do (follow the line, drive straight, turn, and so on) and which event ends that step. When the event happens, the program moves on to the next row. The flow chart in section 3 shows all 27 steps, colored by what ends each one.
 
-See the course-steps flow chart in section 3 for all 27 steps, colored by the event that ends each step.
 
-**Which sensor decides what.** Each sensor has one job:
+
+**Which sensor does what.** Each sensor has its own job:
 
 | Sensor | Used for |
 |---|---|
@@ -39,74 +39,74 @@ See the course-steps flow chart in section 3 for all 27 steps, colored by the ev
 | IMU (BNO055) | Heading and turn rate: holding a straight heading where there is no line, the 90° turns, and the lane change. |
 | Bump switches | Ending the drive to the garage wall. |
 
-**The distinctive technique: dead reckoning to move between sections.** Most steps are ended by **distance traveled** (11 of the 24 steps that actually run end by distance alone, and three more use distance in part: the lane change, the cross-bar roll-through, and the gap), computed from the wheel encoders. In the course's terms this is *dead reckoning* (Lab 0x07): adding up small estimated movements, here wheel speed times time, from the start of each step. The line sensor steers; the distance decides when a section is over. The distance count restarts at the start of every step, so an error in one section does not carry into the next. The IMU then takes over for the turn or alignment at the end of the section.
+**The technique I want to highlight: dead reckoning between sections.** Most steps end when Romi has driven a set distance, and that distance is computed from the wheel encoders (11 of the 24 steps that actually run end this way, and three more partly use distance: the lane change, the roll-through after the cross bar, and the gap). In this course that idea is called dead reckoning (Lab 0x07): adding up small estimated movements, here wheel speed times time, starting from the beginning of each step. The line sensor does the steering, and the distance decides when a section is over. The count restarts at every step, so an error in one section does not follow Romi into the next. When a section ends, the IMU takes over for the turn or alignment.
 
-*Why this choice.* Much of the track has no line to find (the garage, the cup push, the loop exit, the reverse finish), and a distance trigger works there. The lane-change estimate from Lab 0x07 already used the same idea for sideways distance, so I extended it to forward distance for the whole course.
+*Why I chose this.* A lot of the track has no line to find (the garage, the cup push, the loop exit, and the reverse finish), and a distance trigger still works there. Lab 0x07 already used the same idea for the sideways distance in the lane change, so I extended it to forward distance for the whole course.
 
-*Trade-off.* Distance is an estimate. The encoder counts wheel rotation, so wheel slip, or a slightly wrong wheel radius, counts distance Romi did not travel. The distances were also tuned at one base speed (3.0 rad/s), and the first step is timed (2 s), so a different speed moves where every later step starts. Changing the speed means retuning the distances.
+*Trade-off.* The downside is that distance is only an estimate. The encoders count wheel rotation, so if a wheel slips, or the wheel radius I used is a little off, the program counts distance that Romi did not actually travel. I also tuned the distances at one base speed (3.0 rad/s), and the first step is timed (2 s). Changing the speed would change where every later step starts, so all the distances would need to be retuned.
 
 ---
 
 ## 2. Theory and implementation
 
-**Task structure.** The firmware is a cooperative scheduler (`cotask`) with four tasks, shown in the task diagram in section 3:
+**Task structure.** The firmware runs on a cooperative scheduler (`cotask`) with four tasks, shown in the task diagram in section 3:
 
-- two **motor tasks** (priority 2, every 10 ms): one per wheel. Each reads its encoder, runs a PI speed controller, and drives the motor.
-- one **line/mission task** (priority 1, every 20 ms): `TaskLine` in `mission5.py`. It reads the line sensor and IMU, runs the step table, and is the **only** task that writes wheel setpoints, so two behaviors can never send conflicting commands.
-- one **start task** (priority 0): waits for the blue button, waits 1.5 s so hands are clear, then starts the run.
+- Two **motor tasks** (priority 2, every 10 ms), one for each wheel. Each one reads its encoder, runs a PI speed controller, and drives its motor.
+- One **line/mission task** (priority 1, every 20 ms), which is `TaskLine` in `mission5.py`. It reads the line sensor and the IMU, runs the step table, and is the **only** task that writes wheel setpoints, so two behaviors can never send the motors conflicting commands.
+- One **start task** (priority 0), which waits for the blue button, waits 1.5 s so my hands are clear, and then starts the run.
 
-Tasks pass data through `Share` objects (one value) and `Queue` objects (taskshare.py), so no task calls another directly.
+Tasks share data through `Share` objects (one value each) and `Queue` objects (`taskshare.py`), so no task has to call another one directly.
 
-**From a steering decision to a wheel command** (the control block diagram in section 3 shows this):
+**From a steering decision to a wheel command.** The control block diagram in section 3 shows this path.
 
-1. The line sensor gives a centroid `c` in mm (positive = line to the left). The line follower computes a correction `corr = Kp·c + Kd·dc/dt`, limited to ±3 rad/s, and slows the base speed by up to 35 % when `|c|` is large.
-2. The mixer turns that into wheel-speed requests: `left = base − corr`, `right = base + corr` (in rad/s).
-3. Each motor task compares its request with the measured wheel speed from its encoder. A **PI controller** (`ClosedLoop`) turns the error into a voltage, limited to ±`V_SUPPLY` (9.7 V), and the voltage becomes a PWM duty cycle: `duty = 100·V / V_SUPPLY`.
+1. The line sensor gives a centroid `c` in mm (positive means the line is to the left). The line follower computes a correction `corr = Kp·c + Kd·dc/dt`, limited to ±3 rad/s, and slows the base speed by up to 35 % when `|c|` is large.
+2. The mixer converts this into wheel-speed requests: `left = base − corr` and `right = base + corr`, in rad/s.
+3. Each motor task compares its request to the wheel speed measured by its encoder. The PI controller (`ClosedLoop`) turns the error into a voltage, limited to ±`V_SUPPLY` (9.7 V), and that voltage becomes a PWM duty cycle: `duty = 100·V / V_SUPPLY`.
 
-Away from lines, the IMU does the steering: `d = KP_W·(w* − yaw_rate)`, with the requested yaw rate set from the heading error, so Romi holds a heading across the garage, the cup push and the reverse moves.
+Where there is no line, the IMU does the steering instead: `d = KP_W·(w* − yaw_rate)`, where the requested yaw rate comes from the heading error. This keeps Romi on a fixed heading through the garage, the cup push, and the reverse moves.
 
-**Dead-reckoned distance.** `TaskLine._odo()` runs every pass:
+**Dead-reckoned distance.** `TaskLine._odo()` runs on every pass:
 
 ```python
 self.dist += WHEEL_R / 2 * (omega_L + omega_R) * dt    # WHEEL_R = 0.035 m
 ```
 
-Each wheel speed comes from its encoder: counts changed since the last update, divided by the time, converted with 1440 counts per revolution. A step compares `(dist − dist0)` with its target distance and finishes when it gets there.
+Each wheel speed comes from its encoder: the change in counts since the last update, divided by the elapsed time and converted using 1440 counts per revolution. A step compares `(dist − dist0)` to its target distance and finishes when it gets there.
 
-**The step state machine.** `TaskLine` runs five states (state diagram in section 3). In S3 RUN each pass runs one tick of the current step. When the step ends, Romi stops its wheels for 250 ms (S4 PAUSE) and the next step begins. The lane-change steps are the exception: they run as one continuous motion with no pause. If a step cannot finish (for example, a turn times out), `CARRY_ON = True` makes the program print a warning and go to the next step instead of stopping, so one miss does not end the run.
+**The step state machine.** `TaskLine` has five states (see the state diagram in section 3). In S3 RUN, each pass runs one tick of the current step. When a step ends, Romi stops its wheels for 250 ms (S4 PAUSE) and then the next step begins. The lane-change steps are the exception because they run as one continuous motion with no pause. If a step cannot finish (for example, a turn times out), `CARRY_ON = True` makes the program print a warning and move on to the next step instead of stopping, so one miss does not end the whole run.
 
-**The lane change** (from Lab 0x07) estimates sideways displacement `d̂` by adding `v̂ · ψ · dt` (speed times heading error times time) until it reaches half the 200 mm lane spacing, then turns back until the line sensor sees the new line.
+**The lane change** (from Lab 0x07) estimates the sideways displacement `d̂` by adding up `v̂ · ψ · dt` (speed times heading error times time) until it reaches half of the 200 mm lane spacing. Then Romi turns back until the line sensor sees the new line.
 
 **Design decisions that came from testing:**
 
-- *The gap step ignores the line sensor for its first 110 mm.* Without that, it stopped on the loop line it had just left. Romi first spins to straight (aiming 2° past, then holding that heading), drives 110 mm blind, then stops when the line sensor sees the CP#5 line.
-- *The slalom ends by distance (1800 mm), not by "line lost".* The line-lost check never fired near CP#7. The slalom also uses its own slower base speed (2.0 rad/s) and a higher line gain (0.08), which worked in testing.
-- *`mission5` is imported first in `main.py`.* Importing it later gave a `MemoryError` on the board.
-- *`V_SUPPLY` must match the battery.* The controllers convert volts to duty with it, and the lane change is sensitive to it. I measured the pack and used 9.7 V.
+- *The gap step ignores the line sensor for its first 110 mm.* Without this, Romi stopped on the loop line it had just left. Now Romi first spins until it is straight (aiming 2° past straight and then holding that heading), drives 110 mm without looking at the sensor, and then stops when the sensor sees the CP#5 line.
+- *The slalom ends by distance (1800 mm) instead of "line lost".* The line-lost check never triggered near CP#7. The slalom also uses its own slower base speed (2.0 rad/s) and a higher line gain (0.08), which worked in testing.
+- *`mission5` is imported first in `main.py`.* When I imported it later, the board ran out of memory (`MemoryError`).
+- *`V_SUPPLY` has to match the battery.* The controllers use it to convert volts to duty cycle, and the lane change is sensitive to it. I measured the battery pack and used 9.7 V.
 
 ---
 
 ## 3. Diagrams and evidence
 
-These figures were redrawn from the final code, in the course's task-diagram and state-transition-diagram notation. (The TP 0x01 plan had a separate mission-coordinator task and interrupt routines; the final system does not.)
+These figures were redrawn from the final code, using the course's task diagram and state-transition diagram notation. (My TP 0x01 plan had a separate mission-coordinator task and interrupt routines, but the final system does not use them.)
 
 ### Task diagram
 
-Boxes are tasks, and each arrow is one shared data item, labeled with its name and type. The two motor tasks are the same code running twice (left and right), so they share one box.
+Each box is a task, and each arrow is one shared data item labeled with its name and type. The two motor tasks run the same code (one for each wheel), so they share one box.
 
 ![Task diagram]({{ 'figures/task_diagram.png' | relative_url }})
 
-*Figure 1 - Task diagram: the three tasks and the shared data they exchange.*
+*Figure 1 - Task diagram: the tasks and the shared data they exchange.*
 
 **Table 1. Task timing and priority.**
 
 | Task | Period | Priority | Justification |
 |---|---|---|---|
-| MOTOR L / MOTOR R | 10 ms | 2 | Highest priority. The PI wheel-speed loop and the encoder velocity need a steady sample time, so these tasks must run on schedule. |
-| LINE | 20 ms | 1 | The line-sensor period from Lab 0x06. Each pass reads the 13-channel sensor and the IMU and runs one tick of the current step. It runs below the motors so the wheel loops are not delayed. |
-| START | 10 ms | 0 | Lowest priority. It mostly waits (for the button, then for the mission to end), so it only uses time the other tasks leave free. |
+| MOTOR L / MOTOR R | 10 ms | 2 | Highest priority. The wheel-speed PI loop and the encoder velocity need a steady sample time, so these tasks have to run on schedule. |
+| LINE | 20 ms | 1 | This is the line-sensor period from Lab 0x06. Each pass reads the 13-channel sensor and the IMU and runs one tick of the current step. It runs below the motors so the wheel loops do not get delayed. |
+| START | 10 ms | 0 | Lowest priority. It mostly waits (first for the button, then for the mission to end), so it only uses time the other tasks leave free. |
 
-**Table 2. Shared data.** All are single-value `Share` objects (length 1). The "left/right" items exist once per motor task.
+**Table 2. Shared data.** All of these are single-value `Share` objects (length 1). Items marked left/right exist once for each motor task.
 
 | Shared data | Type | Owner | Purpose |
 |---|---|---|---|
@@ -117,15 +117,15 @@ Boxes are tasks, and each arrow is one shared data item, labeled with its name a
 | `left_go`, `right_go` | `share<uint8>` | START | 1 enables a motor task. LINE sets them back to 0 when the mission ends. |
 | `left_kp`, `right_kp` | `share<float>` | START | Proportional gain of the wheel-speed PI loop. |
 | `left_ki`, `right_ki` | `share<float>` | START | Integral gain of the wheel-speed PI loop. |
-| `follow_mode` | `share<uint8>` | START | 1 tells the motor tasks they are line following (they run until stopped) instead of a timed step test. |
+| `follow_mode` | `share<uint8>` | START | 1 tells the motor tasks that they are line following (they keep running until stopped) instead of doing a timed step test. |
 | `left_sp`, `right_sp` | `share<float>` | LINE | Wheel-speed requests [rad/s]. LINE is the only task that writes them during the run (START sets them to 0 once before the run begins). |
 | `omega_L`, `omega_R` | `share<float>` | MOTOR L / R | Measured wheel speeds [rad/s] from the encoders. LINE uses them for the distance estimate. |
 
 ### State-transition diagrams
 
-States are ellipses, transitions are labeled `[CONDITION / ACTION]`, and each diagram has a START box. Self-transitions are drawn only where they help.
+States are ellipses and transitions are labeled `[CONDITION / ACTION]`. Each diagram has a START box, and I only drew self-transitions where they help.
 
-**LINE task (`TaskLine`).** This is the mission task. In S3 RUN each pass does one tick of the current course step, so a step that takes seconds is many short passes and the task never blocks.
+**LINE task (`TaskLine`).** This is the mission task. In S3 RUN each pass does one tick of the current course step, so a step that lasts several seconds is many short passes and the task never blocks.
 
 ![State diagram of the LINE task]({{ 'figures/fsm_line_task.png' | relative_url }})
 
@@ -139,9 +139,9 @@ States are ellipses, transitions are labeled `[CONDITION / ACTION]`, and each di
 | S4 PAUSE | Wheel setpoints at 0 for 250 ms between steps. |
 | S5 END | Motors stopped, `line_done` set. Waits for `line_go` to clear. |
 
-In the code, `go==0` (an abort) is checked before everything else, which is why it can leave from S3 and S4. A failed step is treated like a finished one because `CARRY_ON = True`.
+In the code, an abort (`go==0`) is checked before anything else, which is why it can leave from S3 and S4. A failed step is treated like a finished one because `CARRY_ON = True`.
 
-**MOTOR L and MOTOR R tasks (`TaskMotor`).** One diagram covers both, since they run the same logic with their own motor, encoder and controller. In the final run only the "following" path is used (S1, S2, S3); S4 belongs to the step-test mode from the earlier labs.
+**MOTOR L and MOTOR R tasks (`TaskMotor`).** One diagram covers both since they run the same logic, each with its own motor, encoder and controller. In the final run only the line-following path is used (S1, S2, S3). S4 is for the step-test mode from the earlier labs.
 
 ![State diagram of the motor tasks]({{ 'figures/fsm_motor_tasks.png' | relative_url }})
 
@@ -155,7 +155,7 @@ In the code, `go==0` (an abort) is checked before everything else, which is why 
 
 ### Course steps (flow chart)
 
-This is not a state diagram; it is the table that S3 RUN steps through, colored by the event that ends each step (see section 1).
+This one is not a state diagram. It is the table that S3 RUN steps through, colored by the event that ends each step (see section 1).
 
 ![The 27 course steps]({{ 'figures/course_steps_flowchart.png' | relative_url }})
 
@@ -163,13 +163,13 @@ This is not a state diagram; it is the table that S3 RUN steps through, colored 
 
 ### Control block diagram
 
-How the sensors feed the loops that command the motors. The blue box is the dead-reckoning distance that ends steps.
+This shows how the sensors feed the loops that command the motors. The blue box is the dead-reckoning distance that ends steps.
 
 ![Control block diagram]({{ 'figures/control_block_diagram.png' | relative_url }})
 
 *Figure 6 - Control block diagram: how requests and measurements become motor commands.*
 
-**Evidence: three full-course trials.** Times are from the class spreadsheet (m:ss, first noticeable motion = 0:00). I read the 12 time columns as CP#0, 1, 2, 3, 4A, 4B, 4C, 4D, 5, 6, 7, 8.
+**Evidence: three full-course trials.** Times come from the class spreadsheet (m:ss, with 0:00 at Romi's first noticeable motion). I read the 12 time columns as CP#0, 1, 2, 3, 4A, 4B, 4C, 4D, 5, 6, 7, 8.
 
 | Trial | CP#0 | CP#1 | CP#2 | CP#3 | 4A | 4B | 4C | 4D | CP#5 | CP#6 | CP#7 | CP#8 | Cup | Balls off | Final |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -177,7 +177,7 @@ How the sensors feed the loops that command the motors. The blue box is the dead
 | 2 (additional) | 0:00 | 0:11 | 0:21 | 1:05 | 1:12 | 1:16 | 1:21 | 1:26 | 1:35 | 1:52 | 2:05 | 2:17 | In target | 0 | **2:17** |
 | 3 (additional) | 0:00 | 0:12 | 0:22 | 1:05 | 1:13 | 1:17 | 1:21 | 1:26 | 1:34 | 1:52 | 2:04 | 2:17 | In target | 0 | **2:17** |
 
-**What the table shows.** All three trials reached CP#8, and each finished in 2:17 with no penalties. At every checkpoint the three trials differ by **at most 1 second**, so the course sequence, which is driven mostly by dead-reckoned distances, repeated closely. That supports the claim that distance triggers were reliable at the one speed and battery they were tuned for. It does not show they would hold at another speed, and I did not test that.
+**What the table shows.** All three trials reached CP#8 and finished in 2:17 with no penalties. At every checkpoint the three trials are within 1 second of each other, so the sequence, which is driven mostly by dead-reckoned distances, repeated closely. This supports that the distance triggers were reliable at the speed and battery voltage they were tuned for. It does not show that they would hold at a different speed, and I did not test that.
 
 I did not record scheduler profiler data for the final runs, so none is shown here.
 
@@ -193,7 +193,7 @@ All videos are on Google Drive.
 
 [Open the official run on Drive](https://drive.google.com/file/d/1x5Uqxt1mYWYx0gwmLol0H9p_8cOUTUvJ/view)
 
-**What to watch for:** the lane change early on; Romi stopping at the garage wall and backing off; the cup pushed into the dotted circle; one lap of the loop; the gap, where Romi spins straight and drives across; the slalom without touching a ball; and the **reverse finish** onto CP#8. When Romi pauses and makes small corrections at a corner, that is the IMU rotating it to the exact heading before the next section.
+**What to watch for:** the lane change near the start; Romi stopping at the garage wall and backing off; the cup being pushed into the dotted circle; one lap around the loop; the gap, where Romi spins straight and drives across; the slalom with no balls touched; and the **reverse finish** onto CP#8. When Romi pauses at a corner and makes small corrections, that is the IMU turning it to the exact heading before the next section.
 
 ### Additional trial 2: finished CP#8 in 2:17
 
@@ -209,16 +209,16 @@ All videos are on Google Drive.
 
 [Open trial 3 on Drive](https://drive.google.com/file/d/1Dl8uuAQl0vm4xZrNfzKooMnPiq2N-O6l/view)
 
-**What to watch for:** again the same sequence; this is the third full finish, which is what the repeatability scoring asks for.
+**What to watch for:** again the same sequence. This is the third full finish, which is what the repeatability scoring asks for.
 
 ### What Romi completed, and limitations
 
-Romi completed the full course in all three trials: cup in the target, zero balls off. Limitations that remain:
+Romi completed the full course in all three trials, with the cup in the target and zero balls off. The limitations that remain are:
 
-- The distances are tuned at one base speed (3.0 rad/s) and one battery voltage (9.7 V); other speeds would need retuning.
-- Distance is an estimate, so wheel slip can shift where a section ends. The line-based and bump-switch steps re-anchor Romi at several points.
-- The calibration files belong to this robot and this lighting; another robot needs its own.
-- With `CARRY_ON = True`, a step that fails is skipped instead of stopping the run. This did not happen in the recorded trials, but it means a failure could go unnoticed unless you read the serial output.
+- The distances are tuned for one base speed (3.0 rad/s) and one battery voltage (9.7 V). Other speeds would need retuning.
+- Distance is an estimate, so wheel slip can change where a section ends. The line-sensor and bump-switch steps help re-anchor Romi at several points along the way.
+- The calibration files belong to this robot and this lighting, so another robot would need its own.
+- With `CARRY_ON = True`, a step that fails is skipped instead of stopping the run. This did not happen in the recorded trials, but a failure could go unnoticed unless you read the serial output.
 
 ---
 
