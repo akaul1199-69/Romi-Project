@@ -1,5 +1,5 @@
 // State transition diagram of TaskLine (mission5.py), ME 4305 style: ellipses, [CONDITION / ACTION], START box.
-digraph F { labelloc=t; labeljust=c; fontsize=18; fontname="Helvetica-Bold"; label="FSM (state transition diagram): LINE task (TaskLine)\n "; rankdir=TB; nodesep=1.6; ranksep=1.3;
+digraph F {rankdir=TB; nodesep=1.6; ranksep=1.3;
  node [shape=ellipse, fontname="Courier", fontsize=13, style=solid, color=black, width=1.5, height=0.8];
  edge [fontname="Courier", fontsize=10, arrowsize=0.8];
  START [shape=box, width=0.6, height=0.3, fontsize=10];

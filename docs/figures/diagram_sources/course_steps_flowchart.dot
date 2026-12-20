@@ -1,4 +1,4 @@
-digraph M { labelloc=t; labeljust=c; fontsize=18; fontname="Helvetica-Bold"; label="FLOW CHART: the 27 course steps and what ends each step\n "; rankdir=TB; graph [fontname="Helvetica", pad=0.15, nodesep=0.25, ranksep=0.45, newrank=true];
+digraph M {rankdir=TB; graph [fontname="Helvetica", pad=0.15, nodesep=0.25, ranksep=0.45, newrank=true];
 node [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#e8e8e8", width=2.1];
 edge [fontname="Helvetica", fontsize=9, color="#555555"];
  subgraph cluster_L { label="Legend: how a step ends"; fontsize=11; style=dashed;

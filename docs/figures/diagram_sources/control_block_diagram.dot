@@ -1,4 +1,4 @@
-digraph C { labelloc=t; labeljust=c; fontsize=18; fontname="Helvetica-Bold"; label="CONTROL BLOCK DIAGRAM: line, heading and wheel-speed loops\n "; rankdir=LR; graph [fontname="Helvetica", pad=0.15, nodesep=0.35, ranksep=0.6];
+digraph C {rankdir=LR; graph [fontname="Helvetica", pad=0.15, nodesep=0.35, ranksep=0.6];
 node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#e8e8e8"];
 edge [fontname="Helvetica", fontsize=9];
  subgraph cluster_out { label="LINE task, every 20 ms (outer loops)"; style=dashed; fontsize=12;
