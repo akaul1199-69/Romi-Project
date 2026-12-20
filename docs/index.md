@@ -94,7 +94,7 @@ These figures were redrawn from the final code, in the course's task-diagram and
 
 Boxes are tasks, and each arrow is one shared data item, labeled with its name and type. The two motor tasks are the same code running twice (left and right), so they share one box.
 
-![Task diagram]({{ 'figures/task.png' | relative_url }})
+![Task diagram]({{ 'figures/task_diagram.png' | relative_url }})
 
 *Figure 1 - Task diagram: the three tasks and the shared data they exchange.*
 
@@ -127,7 +127,7 @@ States are ellipses, transitions are labeled `[CONDITION / ACTION]`, and each di
 
 **LINE task (`TaskLine`).** This is the mission task. In S3 RUN each pass does one tick of the current course step, so a step that takes seconds is many short passes and the task never blocks.
 
-![State diagram of the LINE task]({{ 'figures/fsm_line.png' | relative_url }})
+![State diagram of the LINE task]({{ 'figures/fsm_line_task.png' | relative_url }})
 
 *Figure 2 - FSM (state transition diagram) of the LINE task.*
 
@@ -143,13 +143,13 @@ In the code, `go==0` (an abort) is checked before everything else, which is why 
 
 **MOTOR L and MOTOR R tasks (`TaskMotor`).** One diagram covers both, since they run the same logic with their own motor, encoder and controller. In the final run only the "following" path is used (S1, S2, S3); S4 belongs to the step-test mode from the earlier labs.
 
-![State diagram of the motor tasks]({{ 'figures/fsm_motor.png' | relative_url }})
+![State diagram of the motor tasks]({{ 'figures/fsm_motor_tasks.png' | relative_url }})
 
 *Figure 3 - FSM (state transition diagram) of the MOTOR L and MOTOR R tasks.*
 
 **START task (`starter()` in `main.py`).** Waits for the blue button, then starts the mission.
 
-![State diagram of the START task]({{ 'figures/fsm_start.png' | relative_url }})
+![State diagram of the START task]({{ 'figures/fsm_start_task.png' | relative_url }})
 
 *Figure 4 - FSM (state transition diagram) of the START task.*
 
@@ -157,7 +157,7 @@ In the code, `go==0` (an abort) is checked before everything else, which is why 
 
 This is not a state diagram; it is the table that S3 RUN steps through, colored by the event that ends each step (see section 1).
 
-![The 27 course steps]({{ 'figures/steps.png' | relative_url }})
+![The 27 course steps]({{ 'figures/course_steps_flowchart.png' | relative_url }})
 
 *Figure 5 - Flow chart of the 27 course steps, colored by what ends each step.*
 
@@ -165,7 +165,7 @@ This is not a state diagram; it is the table that S3 RUN steps through, colored 
 
 How the sensors feed the loops that command the motors. The blue box is the dead-reckoning distance that ends steps.
 
-![Control block diagram]({{ 'figures/control.png' | relative_url }})
+![Control block diagram]({{ 'figures/control_block_diagram.png' | relative_url }})
 
 *Figure 6 - Control block diagram: how requests and measurements become motor commands.*
 

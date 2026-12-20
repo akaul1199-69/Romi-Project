@@ -23,7 +23,7 @@ Firmware for a **Pololu Romi** line-following robot that drives a full printed c
 | `README.md` | This file. |
 | `firmware/` | The Python code that runs on the Romi board (see the file map below). |
 | `docs/` | The portfolio website (GitHub Pages publishes this folder). `index.md` is the page, `_config.yml` sets its theme and title. |
-| `docs/figures/` | The diagrams shown on the website (PNG images). |
+| `docs/figures/` | The diagrams shown on the website (PNG images). The file name says the type: `task_diagram`, `fsm_...` (finite state machine), `control_block_diagram`, `course_steps_flowchart`. |
 | `docs/figures/diagram_sources/` | The text files (Graphviz `.dot`) the diagrams are drawn from, so they can be redrawn. |
 
 ## File map (`firmware/`)
