@@ -1,5 +1,5 @@
 // State transition diagram of the START task (starter() in main.py), ME 4305 style.
-digraph B { rankdir=TB; nodesep=1.0; ranksep=0.9;
+digraph B { labelloc=t; labeljust=c; fontsize=18; fontname="Helvetica-Bold"; label="FSM (state transition diagram): START task\n "; rankdir=TB; nodesep=1.0; ranksep=0.9;
  node [shape=ellipse, fontname="Courier", fontsize=13, style=solid, color=black, width=1.7, height=0.8];
  edge [fontname="Courier", fontsize=10, arrowsize=0.8];
  START [shape=box, width=0.6, height=0.3, fontsize=10];

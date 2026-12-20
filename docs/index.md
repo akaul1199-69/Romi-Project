@@ -96,6 +96,8 @@ Boxes are tasks, and each arrow is one shared data item, labeled with its name a
 
 ![Task diagram]({{ 'figures/task.png' | relative_url }})
 
+*Figure 1 - Task diagram: the three tasks and the shared data they exchange.*
+
 **Table 1. Task timing and priority.**
 
 | Task | Period | Priority | Justification |
@@ -127,6 +129,8 @@ States are ellipses, transitions are labeled `[CONDITION / ACTION]`, and each di
 
 ![State diagram of the LINE task]({{ 'figures/fsm_line.png' | relative_url }})
 
+*Figure 2 - FSM (state transition diagram) of the LINE task.*
+
 | State | Work done in the state |
 |---|---|
 | S1 INIT | Clears the go and done shares. |
@@ -141,9 +145,13 @@ In the code, `go==0` (an abort) is checked before everything else, which is why 
 
 ![State diagram of the motor tasks]({{ 'figures/fsm_motor.png' | relative_url }})
 
+*Figure 3 - FSM (state transition diagram) of the MOTOR L and MOTOR R tasks.*
+
 **START task (`starter()` in `main.py`).** Waits for the blue button, then starts the mission.
 
 ![State diagram of the START task]({{ 'figures/fsm_start.png' | relative_url }})
+
+*Figure 4 - FSM (state transition diagram) of the START task.*
 
 ### Course steps (flow chart)
 
@@ -151,11 +159,15 @@ This is not a state diagram; it is the table that S3 RUN steps through, colored 
 
 ![The 27 course steps]({{ 'figures/steps.png' | relative_url }})
 
+*Figure 5 - Flow chart of the 27 course steps, colored by what ends each step.*
+
 ### Control block diagram
 
 How the sensors feed the loops that command the motors. The blue box is the dead-reckoning distance that ends steps.
 
 ![Control block diagram]({{ 'figures/control.png' | relative_url }})
+
+*Figure 6 - Control block diagram: how requests and measurements become motor commands.*
 
 **Evidence: three full-course trials.** Times are from the class spreadsheet (m:ss, first noticeable motion = 0:00). I read the 12 time columns as CP#0, 1, 2, 3, 4A, 4B, 4C, 4D, 5, 6, 7, 8.
 

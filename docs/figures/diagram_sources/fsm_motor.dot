@@ -1,5 +1,5 @@
 // State transition diagram of TaskMotor (taskmotor.py), ME 4305 style.
-digraph M { rankdir=TB; nodesep=1.0; ranksep=1.0;
+digraph M { labelloc=t; labeljust=c; fontsize=18; fontname="Helvetica-Bold"; label="FSM (state transition diagram): MOTOR L and MOTOR R tasks (TaskMotor)\n "; rankdir=TB; nodesep=1.0; ranksep=1.0;
  node [shape=ellipse, fontname="Courier", fontsize=13, style=solid, color=black, width=1.6, height=0.8];
  edge [fontname="Courier", fontsize=10, arrowsize=0.8];
  START [shape=box, width=0.6, height=0.3, fontsize=10];

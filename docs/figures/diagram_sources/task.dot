@@ -1,5 +1,5 @@
 // Task diagram, drawn in the ME 4305 task-diagram style: boxes = tasks, arrows = shared data (name and type).
-digraph T { rankdir=LR; splines=true; nodesep=0.6; ranksep=2.6;
+digraph T { labelloc=t; labeljust=c; fontsize=18; fontname="Helvetica-Bold"; label="TASK DIAGRAM: Romi final application (tasks and shared data)\n "; rankdir=LR; splines=true; nodesep=0.6; ranksep=2.6;
  graph [fontname="Courier"];
  node [shape=record, fontname="Courier", fontsize=12, style=solid, color=black, fillcolor=white];
  edge [fontname="Courier", fontsize=10, color=black, arrowsize=0.8];
