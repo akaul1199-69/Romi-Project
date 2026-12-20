@@ -40,7 +40,7 @@ Supplied by the course firmware, not copied here: `cotask` (cooperative schedule
 
 **Hardware:** Pololu Romi chassis, STM32 Nucleo-L476RG, Pololu QTR-HD-13A line array, BNO055 IMU, two bump switches, 6 AA cells.
 
-1. Copy the files in `firmware/` to the board's `PYBFLASH` drive, and rename the copy of `main.py` so it is `main.py` at the top level (it already is). Use the USB port that shows the `PYBFLASH` drive, not the ST-LINK port. Eject the drive, then power-cycle.
+1. Copy the files in `firmware/` to the top level of the board's `PYBFLASH` drive (so `main.py` sits next to `mission5.py`). Use the USB port that shows the `PYBFLASH` drive, not the ST-LINK port. Eject the drive, then power-cycle.
 2. Put the **two calibration files** (`line_calibration.json`, `imu_calibration.json`) on the board. See Calibration below. **Without both files, Romi will not start.**
 3. Measure the battery pack voltage and set `V_SUPPLY` in `main.py` to match.
 
