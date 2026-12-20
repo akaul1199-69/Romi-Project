@@ -16,6 +16,16 @@ Firmware for a **Pololu Romi** line-following robot that drives a full printed c
 | Mission code | `firmware/mission5.py` (printed banner: "mission5 version 24") |
 | Base speed / battery | `BASE = 3.0` rad/s, `V_SUPPLY = 9.7` V (6 AA cells, fresh) |
 
+## Repository layout
+
+| Folder or file | What is in it |
+|---|---|
+| `README.md` | This file. |
+| `firmware/` | The Python code that runs on the Romi board (see the file map below). |
+| `docs/` | The portfolio website (GitHub Pages publishes this folder). `index.md` is the page, `_config.yml` sets its theme and title. |
+| `docs/figures/` | The diagrams shown on the website (PNG images). |
+| `docs/figures/diagram_sources/` | The text files (Graphviz `.dot`) the diagrams are drawn from, so they can be redrawn. |
+
 ## File map (`firmware/`)
 
 | File | Role |

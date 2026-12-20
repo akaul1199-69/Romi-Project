@@ -1,0 +1,14 @@
+// State transition diagram of TaskMotor (taskmotor.py), ME 4305 style.
+digraph M { rankdir=TB; nodesep=1.0; ranksep=1.0;
+ node [shape=ellipse, fontname="Courier", fontsize=13, style=solid, color=black, width=1.6, height=0.8];
+ edge [fontname="Courier", fontsize=10, arrowsize=0.8];
+ START [shape=box, width=0.6, height=0.3, fontsize=10];
+ S1 [label="S1\nINIT"]; S2 [label="S2\nIDLE"]; S3 [label="S3\nCOLLECT"]; S4 [label="S4\nFINISHED"];
+ START -> S1;
+ S1 -> S2 [label="[ALWAYS / motor.disable; omega=0;\ngo=0; done=0]"];
+ S2 -> S3 [label="[go==1 / read sp, kp, ki, follow;\nreset controller; zero encoder;\nmotor.enable]"];
+ S3 -> S3 [label="[go==1 and following\n/ read sp; update encoder; omega=...;\nset_effort(duty)]"];
+ S3 -> S2 [label="[go==0 / motor.disable; omega=0]"];
+ S3 -> S4 [label="[not following and time is up\nor queue full / motor.disable;\nomega=0; done=1 or 2]"];
+ S4 -> S2 [label="[go==0 / done=0]"];
+}

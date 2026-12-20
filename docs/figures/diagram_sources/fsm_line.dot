@@ -1,0 +1,17 @@
+// State transition diagram of TaskLine (mission5.py), ME 4305 style: ellipses, [CONDITION / ACTION], START box.
+digraph F { rankdir=TB; nodesep=1.6; ranksep=1.3;
+ node [shape=ellipse, fontname="Courier", fontsize=13, style=solid, color=black, width=1.5, height=0.8];
+ edge [fontname="Courier", fontsize=10, arrowsize=0.8];
+ START [shape=box, width=0.6, height=0.3, fontsize=10];
+ S1 [label="S1\nINIT"]; S2 [label="S2\nIDLE"]; S3 [label="S3\nRUN"]; S4 [label="S4\nPAUSE"]; S5 [label="S5\nEND"];
+ START -> S1;
+ S1 -> S2 [label="[ALWAYS / go=0; done=0]"];
+ S2 -> S3 [label="[go==1 / dist=0; begin step start_step]"];
+ S3 -> S3 [label="[step done and kind is F_TIME,\nLEAVE, RETURN or SKIP\n/ begin next step]"];
+ S3 -> S4 [label="[go==1 and step done or failed\n(and not last step)\n/ left_sp=0; right_sp=0]"];
+ S4 -> S3 [label="[go==1 and 250 ms passed\n/ begin step i+1]"];
+ S3 -> S5 [label="[go==1 and last step done\nor i>=end_step\n/ left_sp=0; right_sp=0;\nleft_go=0; right_go=0; done=1]"];
+ S3 -> S2 [label="[go==0 / left_sp=0; right_sp=0]"];
+ S4 -> S2 [label="[go==0]"];
+ S5 -> S2 [label="[go==0 / done=0]"];
+}

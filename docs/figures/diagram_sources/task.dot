@@ -1,0 +1,19 @@
+// Task diagram, drawn in the ME 4305 task-diagram style: boxes = tasks, arrows = shared data (name and type).
+digraph T { rankdir=LR; splines=true; nodesep=0.6; ranksep=2.6;
+ graph [fontname="Courier"];
+ node [shape=record, fontname="Courier", fontsize=12, style=solid, color=black, fillcolor=white];
+ edge [fontname="Courier", fontsize=10, color=black, arrowsize=0.8];
+ START [label="{START Task|Period: 10ms\lPriority: 0\l\l\l}"];
+ LINE  [label="{LINE Task (TaskLine)|Period: 20ms\lPriority: 1\l\l\l}"];
+ MOTOR [label="{MOTOR L and MOTOR R Tasks\l(two instances of TaskMotor)|Period: 10ms\lPriority: 2\l\l\l}"];
+ START -> LINE [label="line_go\lshare<uint8>\l", headlabel="", labelfloat=false];
+ START -> LINE [label="line_base\lshare<float>\l"];
+ START -> LINE [label="line_kp\lshare<float>\l"];
+ LINE -> START [label="line_done\lshare<uint8>\l"];
+ START -> MOTOR [label="left_go, right_go\lshare<uint8>\l"];
+ START -> MOTOR [label="left_kp, right_kp\lshare<float>\l"];
+ START -> MOTOR [label="left_ki, right_ki\lshare<float>\l"];
+ START -> MOTOR [label="follow_mode\lshare<uint8>\l"];
+ LINE -> MOTOR [label="left_sp, right_sp\lshare<float>\l"];
+ MOTOR -> LINE [label="omega_L, omega_R\lshare<float>\l"];
+}

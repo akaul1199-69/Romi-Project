@@ -1,0 +1,12 @@
+// State transition diagram of the START task (starter() in main.py), ME 4305 style.
+digraph B { rankdir=TB; nodesep=1.0; ranksep=0.9;
+ node [shape=ellipse, fontname="Courier", fontsize=13, style=solid, color=black, width=1.7, height=0.8];
+ edge [fontname="Courier", fontsize=10, arrowsize=0.8];
+ START [shape=box, width=0.6, height=0.3, fontsize=10];
+ S1 [label="S1\nARM"]; S2 [label="S2\nWAIT BUTTON"]; S3 [label="S3\nDELAY"]; S4 [label="S4\nMISSION"]; S5 [label="S5\nDONE"];
+ START -> S1;
+ S1 -> S2 [label="[1000 ms passed and calibrations OK\nand button released]"];
+ S2 -> S3 [label="[button pressed 50 ms in a row\n/ note the time]"];
+ S3 -> S4 [label="[1500 ms passed / follow_mode=1;\nsetpoints=0; kp, ki, base, line_kp set;\ngo=1 for both motors and line]"];
+ S4 -> S5 [label="[line_done != 0 / print status]"];
+}
