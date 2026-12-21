@@ -262,7 +262,7 @@ All three trials finished CP#8 in exactly the same time, 2:17, with the cup in t
 
 ### What Romi Completed
 
-Romi completed the full course in all three trials, with the cup in the target and zero balls off. The official run was the first of the three.
+Romi completed the full course in all three trials, with the cup in the target and zero balls off. Trial 1 is the official run from the Friday demonstration. Trials 2 and 3 are the other two recorded trials, which I recorded before the official run.
 
 ### Limitations
 
