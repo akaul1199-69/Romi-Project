@@ -51,7 +51,7 @@ Supplied by the course firmware, not copied here: `cotask` (cooperative schedule
 **Hardware:** Pololu Romi chassis, STM32 Nucleo-L476RG, Pololu QTR-HD-13A line array, BNO055 IMU, two bump switches, 6 AA cells.
 
 1. Copy the files in `firmware/` to the top level of the board's `PYBFLASH` drive (so `main.py` sits next to `mission5.py`). Use the USB port that shows the `PYBFLASH` drive, not the ST-LINK port. Eject the drive, then power-cycle.
-2. Put the **two calibration files** (`line_calibration.json`, `imu_calibration.json`) on the board. See Calibration below. **Without both files, Romi will not start.**
+2. Put the **two calibration files** (`line_calibration.json`, `imu_calibration.json`) on the board. `line_calibration.json` is included in `firmware/`. `imu_calibration.json` is not (see Calibration below), so you need to generate it once. **Without both files, Romi will not start.**
 3. Measure the battery pack voltage and set `V_SUPPLY` in `main.py` to match.
 
 **Start a run (what I did on demo day):**
@@ -75,8 +75,8 @@ Supplied by the course firmware, not copied here: `cotask` (cooperative schedule
 
 ## Calibration and settings
 
-- **`line_calibration.json`** (this robot, this track lighting): black and white raw ADC averages for all 13 channels. Regenerate on another robot or in different lighting. Format: `{"channels": [...], "black": [13], "white": [13]}`.
-- **`imu_calibration.json`** (this IMU): a 22-byte BNO055 profile saved in `IMUPLUS` mode with the mounting "flat, z up, x forward". It is rejected if the mode or mounting does not match.
+- **`line_calibration.json`** (included in `firmware/`): the black and white raw ADC averages for all 13 channels from my Lab 0x06 calibration. I used this same file for the whole project, including the demonstration. It belongs to this robot and this track lighting, so regenerate it on another robot or in different lighting. Format: `{"channels": [...], "black": [13], "white": [13]}`.
+- **`imu_calibration.json`** (**not included**): I did not keep a copy, and I returned the Romi chassis to the course after the demonstration, so I could not copy it off the board. It is a 22-byte BNO055 profile saved in `IMUPLUS` mode with the mounting "flat, z up, x forward". It is rejected if the mode or mounting does not match. Anyone reusing this code needs to generate their own with `main_proj.py` (see below).
 - **To regenerate both:** connect over USB, run `main_proj.py` (`exec(open('main_proj.py').read())`), and answer **n** at both "Use it?" prompts. Calibrate the line sensor on the real track in the real lighting. `main_proj.py` also imports `taskuser.py` and `line_startup.py`, which are course/lab files that are not part of the wire-free run.
 - **Settings in `main.py`:** `BASE = 3.0` rad/s, `LINE_KP = 0.05`, `INNER_KP = 0.5`, `INNER_KI = 2.0`, `V_SUPPLY = 9.7` V, `START_DELAY_MS = 1500`.
 - **Slalom settings in `mission5.py`:** the slalom step uses its own base speed and line gain, `SLALOM_BASE = 2.0` rad/s and `SLALOM_KP = 0.08`, instead of the values in `main.py`.
