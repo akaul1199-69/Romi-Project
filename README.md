@@ -32,7 +32,7 @@ This is the firmware for my **Pololu Romi** robot. It drives a full printed cour
 |---|---|
 | `main.py` | Wire-free start. Loads the saved calibrations, waits for the blue button, builds the tasks, runs the scheduler. |
 | `mission5.py` | `TaskLine`: the 27-row `STEPS` table, step state machine, line following, dead-reckoned distance, lane change, turns. |
-| `taskmotor.py` | `TaskMotor`: one per wheel; reads the encoder and runs the PI speed loop. |
+| `taskmotor.py` | `TaskMotor`: one per wheel. Reads the encoder and runs the PI speed loop. |
 | `ClosedLoop.py` | PI controller with anti-windup, and `volts_to_duty`. |
 | `motor_AK.py` | Motor driver (PWM, direction, sleep pin). |
 | `encoder.py` | Quadrature encoder on a hardware timer (position, velocity). |
@@ -68,7 +68,7 @@ Supplied by the course firmware, not copied here: `cotask` (cooperative schedule
 | Right motor | PWM B3 (Timer 2 ch2), DIR C6, nSLP B9 |
 | Left encoder | Timer 3 on B4, B5 |
 | Right encoder | Timer 4 on B6, B7 |
-| Line sensor (channels 1 to 13) | A0, A1, A4, B0, C1, C0, C2, C3, A6, A7, C5, C4, A5; ADC sampling on Timer 7 at 5 kHz |
+| Line sensor (channels 1 to 13) | A0, A1, A4, B0, C1, C0, C2, C3, A6, A7, C5, C4, A5, with ADC sampling on Timer 7 at 5 kHz |
 | IMU (software I2C) | SCL B13, SDA B14, reset C10 |
 | Bump switches | left C7, right B1 (pull-up, 0 = pressed) |
 | Blue button | C13 (0 = pressed) |
@@ -79,7 +79,8 @@ Supplied by the course firmware, not copied here: `cotask` (cooperative schedule
 - **`imu_calibration.json`** (this IMU): a 22-byte BNO055 profile saved in `IMUPLUS` mode with the mounting "flat, z up, x forward". It is rejected if the mode or mounting does not match.
 - **To regenerate both:** connect over USB, run `main_proj.py` (`exec(open('main_proj.py').read())`), and answer **n** at both "Use it?" prompts. Calibrate the line sensor on the real track in the real lighting. `main_proj.py` also imports `taskuser.py` and `line_startup.py`, which are course/lab files that are not part of the wire-free run.
 - **Settings in `main.py`:** `BASE = 3.0` rad/s, `LINE_KP = 0.05`, `INNER_KP = 0.5`, `INNER_KI = 2.0`, `V_SUPPLY = 9.7` V, `START_DELAY_MS = 1500`.
-- **Track distances in `mission5.py`** (mm, tuned on this track at `BASE = 3.0`): for example `PUSH_MM = 388`, `SLALOM_MM = 1800`, `REV_WEST_MM = 370`, `REV_NORTH_MM = 290`. **Changing the base speed changes where every step after the first one starts, so the distances would need retuning.**
+- **Slalom settings in `mission5.py`:** the slalom step uses its own base speed and line gain, `SLALOM_BASE = 2.0` rad/s and `SLALOM_KP = 0.08`, instead of the values in `main.py`.
+- **Track distances in `mission5.py`** (mm, tuned on this track at `BASE = 3.0`, and at `SLALOM_BASE = 2.0` for the slalom): for example `PUSH_MM = 388`, `SLALOM_MM = 1800`, `REV_WEST_MM = 370`, `REV_NORTH_MM = 290`. **Changing the base speed changes where every step after the first one starts, so the distances would need retuning.**
 
 ## Interfaces: units and signs
 
@@ -87,7 +88,7 @@ Supplied by the course firmware, not copied here: `cotask` (cooperative schedule
 - Line centroid `c` is in **mm**, positive = line to Romi's **left**.
 - IMU yaw rate and heading are positive-left, but in `mission5.py` a `TURN`/`TURNG` argument of **+degrees turns Romi to the right** (and negative to the left). Check this before reusing the turn steps.
 - Distances in `STEPS` are in mm, and a negative `DRIVE` distance means reverse.
-- Task wiring: the motor tasks read setpoints (`left_sp`, `right_sp`) and write measured speeds (`omega_L`, `omega_R`) as `Share`s; only `TaskLine` writes the setpoints.
+- Task wiring: the motor tasks read setpoints (`left_sp`, `right_sp`) and write measured speeds (`omega_L`, `omega_R`) as `Share`s. Only `TaskLine` writes the setpoints.
 
 ## What was tested
 
